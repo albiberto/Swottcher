@@ -1,4 +1,4 @@
-﻿namespace Swottcher;
+﻿namespace Swottcher.Enums;
 
 public enum AccountType
 {

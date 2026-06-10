@@ -1,6 +1,10 @@
 ﻿namespace Swottcher;
 
-public class AccountProvider
+using Abstractions;
+using Enums;
+using Model;
+
+public class AccountProvider : IAccountProvider
 {
     private readonly List<Account> _accounts =
     [
@@ -10,5 +14,5 @@ public class AccountProvider
         new(4, "Laura Verdi", 5000.00m, AccountType.Premium)
     ];
 
-    public List<Account> GetAccounts() => _accounts;
+    public IReadOnlyList<Account> GetAccounts() => _accounts;
 }

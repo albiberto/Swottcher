@@ -1,28 +1,35 @@
 ﻿using Swottcher;
+using Swottcher.Abstractions;
 
-// Creazione di alcuni account di test
+IEnumerable<IDiscountStrategy> strategies =
+[
+    new SavingDiscountStrategy(),
+    new CheckingDiscountStrategy(),
+    new BusinessDiscountStrategy(),
+    new PremiumDiscountStrategy()
+];
 
+var factory = new DiscountStrategyFactory(strategies);
+var service = new AccountService(factory);
 var provider = new AccountProvider();
-var service = new AccountService();
 
-Console.WriteLine("=== AccountService - Applicazione Sconti ===\n");
+Run(provider, service);
+return;
 
-var accounts = provider.GetAccounts();
-var discountedAccounts = accounts.Select(original =>
+void Run(AccountProvider accountProvider, AccountService accountService)
 {
-    var updated = original with { Balance = service.ApplyDiscount(original) };
-    var discountAmount = original.Balance - updated.Balance;
-    var discountRate = original.Balance == 0m ? 0m : discountAmount / original.Balance;
+    Console.WriteLine("=== AccountService - Applicazione Sconti ===\n");
 
-    return (Original: original, Updated: updated, DiscountRate: discountRate, DiscountAmount: discountAmount);
-});
+    var accounts = accountProvider.GetAccounts();
+    var discountedAccounts = accounts.Select(accountService.ApplyDiscount);
 
-Console.WriteLine("=== Saldi aggiornati ===");
-foreach (var item in discountedAccounts)
-{
-    Console.WriteLine($"Account: {item.Original.Owner} | Tipo: {item.Original.Type}");
-    Console.WriteLine($"Saldo originale: {item.Original.Balance:C}");
-    Console.WriteLine($"Sconto applicato ({item.DiscountRate * 100}%): -{item.DiscountAmount:C}");
-    Console.WriteLine($"Nuovo saldo: {item.Updated.Balance:C}");
-    Console.WriteLine();
+    Console.WriteLine("=== Saldi aggiornati ===");
+    foreach (var item in discountedAccounts)
+    {
+        Console.WriteLine($"Account: {item.Original.Owner} | Tipo: {item.Original.Type}");
+        Console.WriteLine($"Saldo originale: {item.Original.Balance:C}");
+        Console.WriteLine($"Sconto applicato ({item.Discount.DiscountRate * 100}%): -{item.Discount.DiscountAmount:C}");
+        Console.WriteLine($"Nuovo saldo: {item.Updated.Balance:C}");
+        Console.WriteLine();
+    }
 }
